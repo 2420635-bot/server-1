@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>みんなの農園 | ログイン</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #eaf3df;
+        font-family: sans-serif;
+        color: #40513b;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 420px;
+        padding: 35px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        color: #527a43;
+        margin-bottom: 8px;
+      }
+
+      .description {
+        text-align: center;
+        color: #888;
+        margin-bottom: 28px;
+      }
+
+      label {
+        display: block;
+        margin: 15px 0 7px;
+        font-weight: bold;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd8c3;
+        border-radius: 8px;
+        font-size: 16px;
+      }
+
+      input:focus {
+        outline: 2px solid #8dbb72;
+        border-color: transparent;
+      }
+
+      button {
+        width: 100%;
+        padding: 13px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 8px;
+        background: #79a95c;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #648e49;
+      }
+
+      .switch {
+        margin-top: 20px;
+        text-align: center;
+      }
+
+      .switch button {
+        width: auto;
+        margin: 5px;
+        padding: 5px;
+        background: none;
+        color: #527a43;
+        text-decoration: underline;
+      }
+
+      #message {
+        margin-top: 15px;
+        text-align: center;
+        font-size: 14px;
+        white-space: pre-wrap;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🌱 みんなの農園</h1>
+      <p class="description">みんなで育てる、みんなの農園</p>
+
+      <!-- ログイン画面 -->
+      <div id="loginForm">
+        <h2>ログイン</h2>
+
+        <form id="login">
+          <label for="loginUsername">ユーザー名</label>
+          <input
+            id="loginUsername"
+            type="text"
+            required
+            autocomplete="username"
+          />
+
+          <label for="loginPassword">パスワード</label>
+          <input
+            id="loginPassword"
+            type="password"
+            required
+            autocomplete="current-password"
+          />
+
+          <button type="submit">ログイン</button>
+        </form>
+
+        <div class="switch">
+          アカウントを持っていない方
+          <button type="button" id="showRegister">新規登録はこちら</button>
+        </div>
+      </div>
+
+      <!-- 新規登録画面 -->
+      <div id="registerForm" class="hidden">
+        <h2>新規登録</h2>
+
+        <form id="register">
+          <label for="registerUsername">ユーザー名</label>
+          <input
+            id="registerUsername"
+            type="text"
+            minlength="2"
+            maxlength="20"
+            required
+            autocomplete="username"
+          />
+
+          <label for="registerPassword">パスワード</label>
+          <input
+            id="registerPassword"
+            type="password"
+            minlength="8"
+            maxlength="128"
+            required
+            autocomplete="new-password"
+          />
+
+          <button type="submit">アカウントを作成</button>
+        </form>
+
+        <div class="switch">
+          すでにアカウントを持っている方
+          <button type="button" id="showLogin">ログインはこちら</button>
+        </div>
+      </div>
+
+      <p id="message"></p>
+    </div>
+
+    <script>
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const message = document.getElementById("message");
+
+      // ログイン画面に切り替え
+      document.getElementById("showLogin").addEventListener("click", () => {
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        message.textContent = "";
+      });
+
+      // 新規登録画面に切り替え
+      document.getElementById("showRegister").addEventListener("click", () => {
+        registerForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        message.textContent = "";
+      });
+
+      // 新規登録
+      document
+        .getElementById("register")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const username = document.getElementById("registerUsername").value;
+          const password = document.getElementById("registerPassword").value;
+
+          message.textContent = "登録しています...";
+
+          try {
+            const response = await fetch("/api/auth/register", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                username,
+                password,
+              }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              throw new Error(data.error || "登録に失敗しました");
+            }
+
+            message.textContent = "登録が完了しました！ログインしてください。";
+
+            document.getElementById("loginUsername").value = username;
+            document.getElementById("register").reset();
+
+            loginForm.classList.remove("hidden");
+            registerForm.classList.add("hidden");
+          } catch (error) {
+            message.textContent = error.message;
+          }
+        });
+
+      // ログイン
+      document.getElementById("login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const username = document.getElementById("loginUsername").value;
+        const password = document.getElementById("loginPassword").value;
+
+        message.textContent = "ログインしています...";
+
+        try {
+          const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              username,
+              password,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "ログインに失敗しました");
+          }
+
+          // JWTをブラウザに保存
+          localStorage.setItem("token", data.token);
+
+          // ゲーム画面へ移動
+          location.href = "/index.html";
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "unstable": ["kv"],
+  "envFile": ".env"
+}
